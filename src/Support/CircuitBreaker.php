@@ -48,6 +48,13 @@ class CircuitBreaker
         }
     }
 
+    public function close(): void
+    {
+        Cache::forget($this->key('open_until'));
+        Cache::forget($this->key('failures'));
+        Cache::forget($this->key('tripped'));
+    }
+
     private function key(string $suffix): string
     {
         return 'isams-api.breaker.'.$this->name.'.'.$suffix;

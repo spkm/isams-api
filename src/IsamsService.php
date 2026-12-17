@@ -62,6 +62,18 @@ class IsamsService
     }
 
     /**
+     * Ends a pause in requests before its cooldown runs out, for when you have seen iSAMS answer again.
+     */
+    public function resume(?string $connection = null): void
+    {
+        $baseUrl = config($connection === null ? 'isams-api.base_url' : "isams-api.connections.$connection.base_url");
+
+        if (is_string($baseUrl)) {
+            CircuitBreaker::for($baseUrl)->close();
+        }
+    }
+
+    /**
      * @param  array<mixed>  $parameters
      */
     public function __call(string $method, array $parameters): mixed

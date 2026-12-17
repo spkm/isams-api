@@ -254,6 +254,38 @@ it('says whether iSAMS is available, without contacting it', function () {
         ->and(requestsSent($isams, ExampleRequest::class))->toBe(1);
 });
 
+it('resumes requests before the cooldown passes once told iSAMS is answering again', function () {
+    config([
+        'isams-api.base_url' => FakeIsams::BASE_URL,
+        'isams-api.circuit_breaker' => ['enabled' => true, 'failures' => 1, 'window_seconds' => 60, 'cooldown_seconds' => 1800],
+    ]);
+    $isams = FakeIsams::respondWith([ExampleRequest::class => inTurn([MockResponse::make([], 503), MockResponse::make(['ok' => true])])]);
+    $connector = FakeIsams::connector();
+    $connector->send(new ExampleRequest);
+
+    Isams::resume();
+
+    expect(Isams::isAvailable())->toBeTrue()
+        ->and($connector->send(new ExampleRequest)->json())->toBe(['ok' => true])
+        ->and(requestsSent($isams, ExampleRequest::class))->toBe(2);
+});
+
+it('needs repeated failures to pause requests again after resuming them', function () {
+    config([
+        'isams-api.base_url' => FakeIsams::BASE_URL,
+        'isams-api.circuit_breaker' => ['enabled' => true, 'failures' => 2, 'window_seconds' => 60, 'cooldown_seconds' => 1800],
+    ]);
+    FakeIsams::respondWith([ExampleRequest::class => MockResponse::make([], 503)]);
+    $connector = FakeIsams::connector();
+    $connector->send(new ExampleRequest);
+    $connector->send(new ExampleRequest);
+
+    Isams::resume();
+    $connector->send(new ExampleRequest);
+
+    expect(Isams::isAvailable())->toBeTrue();
+});
+
 it('keeps cached responses separate for each set of credentials at the same school', function () {
     config(['isams-api.cache.enabled' => true]);
     $isams = FakeIsams::respondWith([ExampleRequest::class => MockResponse::make(['terms' => []])]);
