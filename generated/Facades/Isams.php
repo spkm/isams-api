@@ -36,6 +36,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static \spkm\IsamsApi\IsamsConnector connection(string $name)
  * @method static \spkm\IsamsApi\Batch\IsamsBatchConnector batch(string $key = 'default', ?string $connection = null)
  * @method static bool isAvailable(?string $connection = null)
+ * @method static void resume(?string $connection = null)
  * @method static \Saloon\Http\Response send(\Saloon\Http\Request $request, ?\Saloon\Http\Faking\MockClient $mockClient = null, ?callable $handleRetry = null)
  * @method static \spkm\IsamsApi\IsamsPaginator paginate(\Saloon\Http\Request $request)
  * @method static \spkm\IsamsApi\IsamsPaginator paginateEndpoint(string $path, string $resultKey, array<string, mixed> $query = [])

@@ -415,7 +415,8 @@ All of these are off unless you configure them (see `config/isams-api.php`):
 - **Circuit breaker:** `ISAMS_CIRCUIT_BREAKER=true`. After repeated connection failures or 502, 503 and 504 responses,
   requests fail instantly with an `IsamsUnavailable` exception for a cooldown period instead of waiting for timeouts.
   500s count neither way, since iSAMS also sends them for a filter it can't apply. `Isams::isAvailable()` tells you, without
-  contacting iSAMS, whether requests are currently paused.
+  contacting iSAMS, whether requests are currently paused, and `Isams::resume()` ends a pause early, for when you have
+  seen iSAMS answer again (with a long cooldown and your own health check, say).
 - **Retries:** `ISAMS_RETRIES=3` retries reads (GET requests and Batch API calls) that fail with a server error, rate
   limit or connection error. Writes are never retried, and nor are the few GETs that make iSAMS do something, such as
   running wellbeing workflows.
